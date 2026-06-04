@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Expressions Practice</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f0f4ff; color: #333; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 18px 24px; text-align: center; }
+  header h1 { font-size: 1.5rem; margin-bottom: 2px; }
+  header p { opacity: 0.85; font-size: 0.88rem; }
+
+  .main-nav { display: flex; justify-content: center; gap: 8px; padding: 10px; background: white; border-bottom: 2px solid #e0e7ff; position: sticky; top: 0; z-index: 10; }
+  .main-nav button { padding: 8px 22px; border: 2px solid #667eea; border-radius: 999px; background: white; color: #667eea; font-size: 0.88rem; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+  .main-nav button.active, .main-nav button:hover { background: #667eea; color: white; }
+
+  .page { display: none; padding: 16px 12px; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sub-tab { padding: 7px 16px; border-radius: 8px; border: 2px solid #ddd; background: white; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: #888; transition: all 0.15s; }
+  .sub-tab.active { background: #667eea; border-color: #667eea; color: white; }
+  .sub-section { display: none; }
+  .sub-section.active { display: block; }
+
+  /* ── Time Expression Table ── */
+  .ref-wrap { overflow-x: auto; border-radius: 14px; box-shadow: 0 4px 20px rgba(102,126,234,0.15); }
+  table.ref { width: 100%; border-collapse: collapse; background: white; min-width: 520px; }
+  table.ref thead tr { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+  table.ref thead th { padding: 12px 8px; text-align: center; font-size: 0.95rem; font-weight: 700; }
+  table.ref thead th:first-child { text-align: left; padding-left: 14px; min-width: 100px; font-size: 0.82rem; }
+  table.ref thead th .th-en { font-size: 0.95rem; }
+  table.ref thead th .th-ja { font-size: 0.75rem; opacity: 0.85; margin-top: 2px; }
+  table.ref tbody tr:nth-child(even) { background: #f8f7ff; }
+  table.ref tbody tr:hover { background: #eef0ff; }
+  table.ref tbody td { padding: 12px 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid #e8eaff; }
+  table.ref tbody td:first-child { text-align: left; padding-left: 14px; background: #f3f4ff; border-right: 2px solid #e0e7ff; font-size: 0.8rem; color: #5a50c8; font-weight: 700; white-space: nowrap; }
+  .th-days { border-top: 4px solid #f97316; }
+  .th-weeks { border-top: 4px solid #22c55e; }
+  .th-months { border-top: 4px solid #3b82f6; }
+  .th-years { border-top: 4px solid #a855f7; }
+
+  /* ── Cell content ── */
+  .c-ja   { font-size: 1.4rem; font-weight: 500; color: #222; line-height: 1.2; margin-bottom: 4px; }
+  .c-kana { font-size: 0.95rem; font-weight: 500; color: #e05c00; margin-bottom: 3px; }
+  .c-en   { font-size: 0.78rem; color: #667eea; font-weight: 600; }
+  ruby rt { font-size: 0.55em; color: #999; }
+
+  /* ── Calendar blocks ── */
+  .cal-grid { display: grid; gap: 16px; }
+  .cal-block { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(102,126,234,0.12); }
+  .cal-block-title { padding: 10px 16px; font-weight: 800; font-size: 0.95rem; color: white; }
+  .bg-green  { background: #22c55e; }
+  .bg-blue   { background: #3b82f6; }
+  .bg-orange { background: #f97316; }
+  .bg-purple { background: #a855f7; }
+  .cal-note { padding: 8px 12px; font-size: 0.75rem; color: #aaa; background: white; }
+
+  /* Days of week */
+  .dow-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .dow-cell { text-align: center; padding: 12px 4px; border-right: 1px solid #eee; }
+  .dow-cell:last-child { border-right: none; }
+  .dow-ja { font-size: 1.3rem; font-weight: 600; color: #222; line-height: 2; }
+  .dow-kana { font-size: 0.7rem; color: #888; }
+  .dow-en { font-size: 0.7rem; color: #667eea; font-weight: 600; margin-top: 2px; }
+  .dow-sun .dow-ja { color: #ef4444; }
+  .dow-sat .dow-ja { color: #3b82f6; }
+
+  /* Months */
+  .months-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: #e8eaff; }
+  .month-cell { background: white; text-align: center; padding: 14px 6px; }
+  .month-cell .m-num { font-size: 1.1rem; font-weight: 600; color: #444; }
+  .month-cell .m-kana { font-size: 0.85rem; color: #555; font-weight: 500; margin: 4px 0 2px; line-height: 2; }
+  .month-cell .m-en { font-size: 0.7rem; color: #667eea; font-weight: 600; }
+
+  /* Dates */
+  .date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: #e8eaff; border-top: 1px solid #e8eaff; }
+  .date-cell { background: white; text-align: center; padding: 10px 4px; }
+  .date-cell.special { background: #fff7ed; }
+  .date-cell .d-num { font-size: 1rem; font-weight: 600; color: #444; }
+  .date-cell .d-kana { font-size: 0.7rem; color: #777; font-weight: 500; line-height: 1.6; }
+  .date-cell.special .d-kana { color: #f97316; font-weight: 700; }
+  .date-spacer { background: #f8f9ff; }
+
+  /* Clock */
+  .time-grid { display: grid; gap: 16px; }
+  .hours-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: #e8eaff; }
+  .hour-cell { background: white; text-align: center; padding: 14px 6px; }
+  .hour-cell.special { background: #fff7ed; }
+  .hour-cell .h-num { font-size: 1.1rem; font-weight: 600; color: #444; }
+  .hour-cell .h-kana { font-size: 0.88rem; color: #555; font-weight: 500; margin-top: 4px; line-height: 2; }
+  .hour-cell.special .h-kana { color: #f97316; font-weight: 700; }
+  .min-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: #e8eaff; }
+  .min-cell { background: white; text-align: center; padding: 12px 4px; }
+  .min-cell.special { background: #fff7ed; }
+  .min-cell .mn-num { font-size: 0.95rem; font-weight: 600; color: #444; }
+  .min-cell .mn-kana { font-size: 0.82rem; color: #555; font-weight: 500; margin-top: 3px; line-height: 2; }
+  .min-cell.special .mn-kana { color: #f97316; font-weight: 700; }
+
+  /* ── Game ── */
+  .game-container { max-width: 640px; margin: 0 auto; }
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .mode-tab { flex: 1; padding: 10px; border-radius: 10px; border: 2px solid #ddd; background: white; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: #888; transition: all 0.2s; text-align: center; line-height: 1.5; }
+  .mode-tab.active { border-color: #667eea; background: #667eea; color: white; }
+  .score-bar { display: flex; justify-content: space-between; background: white; border-radius: 12px; padding: 10px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .s-label { font-size: 0.75rem; color: #aaa; }
+  .s-val { font-size: 1.3rem; font-weight: 700; color: #667eea; }
+  .progress-bar { height: 6px; background: #e0e7ff; border-radius: 3px; margin-bottom: 16px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 3px; transition: width 0.4s ease; }
+  .question-card { background: white; border-radius: 16px; padding: 24px 20px; box-shadow: 0 4px 16px rgba(102,126,234,0.15); margin-bottom: 16px; min-height: 190px; }
+  .q-badge { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; color: white; margin-bottom: 6px; }
+  .mode-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; margin-left: 5px; background: #f0f4ff; color: #667eea; border: 1px solid #c7d2fe; }
+  .q-text-jp { font-size: 1.4rem; font-weight: 600; line-height: 2.5; color: #222; margin: 8px 0 4px; }
+  .q-text-jp ruby rt { font-size: 0.52em; color: #aaa; }
+  .q-text-en { font-size: 1.1rem; font-weight: 500; line-height: 1.7; color: #333; font-style: italic; margin: 8px 0 4px; }
+  .q-hint { font-size: 0.8rem; color: #bbb; margin-bottom: 14px; }
+  .q-hint span { color: #667eea; font-weight: 700; }
+  .answer-box { background: #f0f4ff; border-radius: 10px; padding: 13px 15px; border-left: 4px solid #667eea; display: none; }
+  .answer-box.show { display: block; }
+  .answer-main { font-size: 1.08rem; font-weight: 600; color: #333; margin-bottom: 4px; line-height: 2.2; }
+  .answer-main ruby rt { font-size: 0.52em; color: #aaa; }
+  .answer-note { font-size: 0.8rem; color: #888; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn { flex: 1; padding: 13px; border: none; border-radius: 12px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: transform 0.1s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-answer { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+  .btn-next { background: #f3f4f6; color: #555; }
+  .category-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filter-label { font-size: 0.78rem; color: #aaa; }
+  .filter-btn { padding: 5px 12px; border-radius: 999px; border: 2px solid #ddd; background: white; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: #999; transition: all 0.15s; }
+  .filter-btn.on { color: white; border-color: transparent; }
+  .filter-btn.days.on    { background: #f97316; }
+  .filter-btn.weeks.on   { background: #22c55e; }
+  .filter-btn.months.on  { background: #3b82f6; }
+  .filter-btn.years.on   { background: #a855f7; }
+  .filter-btn.weekdays.on{ background: #06b6d4; }
+  .filter-btn.calendar.on{ background: #ec4899; }
+  .filter-btn.clock.on   { background: #64748b; }
+  .game-over { text-align: center; padding: 36px 20px; display: none; }
+  .game-over.show { display: block; }
+  .game-over h2 { font-size: 1.8rem; margin: 10px 0 6px; }
+  .final-score { font-size: 3.5rem; font-weight: 900; color: #667eea; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⏰ Time Expressions</h1>
+  <p><ruby>時間<rt>じかん</rt></ruby>の<ruby>表現<rt>ひょうげん</rt></ruby>を<ruby>練習<rt>れんしゅう</rt></ruby>しよう！</p>
+</header>
+
+<nav class="main-nav">
+  <button class="active" onclick="showPage('reference', this)">📖 一覧</button>
+  <button onclick="showPage('game', this)">🎮 ゲーム</button>
+</nav>
+
+<!-- ===== REFERENCE PAGE ===== -->
+<div id="page-reference" class="page active">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSub('time', this)">⏰ 時間表現</button>
+    <button class="sub-tab" onclick="showSub('calendar', this)">📅 カレンダー・月</button>
+    <button class="sub-tab" onclick="showSub('clock', this)">🕐 時刻（〜時〜分）</button>
+  </div>
+
+  <!-- ── Time Expressions ── -->
+  <div id="sub-time" class="sub-section active">
+    <div class="ref-wrap">
+      <table class="ref">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="th-days"><div class="th-en">📅 Days</div><div class="th-ja"><ruby>日<rt>にち</rt></ruby></div></th>
+            <th class="th-weeks"><div class="th-en">📆 Weeks</div><div class="th-ja"><ruby>週<rt>しゅう</rt></ruby></div></th>
+            <th class="th-months"><div class="th-en">🗓️ Months</div><div class="th-ja"><ruby>月<rt>つき</rt></ruby></div></th>
+            <th class="th-years"><div class="th-en">📅 Years</div><div class="th-ja"><ruby>年<rt>とし</rt></ruby></div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2 before last</td>
+            <td><div class="c-ja">一昨日</div><div class="c-kana">おととい</div><div class="c-en">the day before yesterday</div></td>
+            <td><div class="c-ja">先々週</div><div class="c-kana">せんせんしゅう</div><div class="c-en">the week before last</div></td>
+            <td><div class="c-ja">先々月</div><div class="c-kana">せんせんげつ</div><div class="c-en">the month before last</div></td>
+            <td><div class="c-ja">一昨年</div><div class="c-kana">おととし</div><div class="c-en">the year before last</div></td>
+          </tr>
+          <tr>
+            <td>last</td>
+            <td><div class="c-ja">昨日</div><div class="c-kana">きのう</div><div class="c-en">yesterday</div></td>
+            <td><div class="c-ja">先週</div><div class="c-kana">せんしゅう</div><div class="c-en">last week</div></td>
+            <td><div class="c-ja">先月</div><div class="c-kana">せんげつ</div><div class="c-en">last month</div></td>
+            <td><div class="c-ja">去年</div><div class="c-kana">きょねん</div><div class="c-en">last year</div></td>
+          </tr>
+          <tr>
+            <td>this / now</td>
+            <td><div class="c-ja">今日</div><div class="c-kana">きょう</div><div class="c-en">today</div></td>
+            <td><div class="c-ja">今週</div><div class="c-kana">こんしゅう</div><div class="c-en">this week</div></td>
+            <td><div class="c-ja">今月</div><div class="c-kana">こんげつ</div><div class="c-en">this month</div></td>
+            <td><div class="c-ja">今年</div><div class="c-kana">ことし</div><div class="c-en">this year</div></td>
+          </tr>
+          <tr>
+            <td>next</td>
+            <td><div class="c-ja">明日</div><div class="c-kana">あした</div><div class="c-en">tomorrow</div></td>
+            <td><div class="c-ja">来週</div><div class="c-kana">らいしゅう</div><div class="c-en">next week</div></td>
+            <td><div class="c-ja">来月</div><div class="c-kana">らいげつ</div><div class="c-en">next month</div></td>
+            <td><div class="c-ja">来年</div><div class="c-kana">らいねん</div><div class="c-en">next year</div></td>
+          </tr>
+          <tr>
+            <td>after next</td>
+            <td><div class="c-ja">明後日</div><div class="c-kana">あさって</div><div class="c-en">the day after tomorrow</div></td>
+            <td><div class="c-ja">再来週</div><div class="c-kana">さらいしゅう</div><div class="c-en">the week after next</div></td>
+            <td><div class="c-ja">再来月</div><div class="c-kana">さらいげつ</div><div class="c-en">the month after next</div></td>
+            <td><div class="c-ja">再来年</div><div class="c-kana">さらいねん</div><div class="c-en">the year after next</div></td>
+          </tr>
+          <tr>
+            <td>X ago</td>
+            <td><div class="c-ja">X日前</div><div class="c-kana">X にちまえ</div><div class="c-en">X days ago</div></td>
+            <td><div class="c-ja">X週間前</div><div class="c-kana">X しゅうかんまえ</div><div class="c-en">X weeks ago</div></td>
+            <td><div class="c-ja">Xヶ月前</div><div class="c-kana">X かげつまえ</div><div class="c-en">X months ago</div></td>
+            <td><div class="c-ja">X年前</div><div class="c-kana">X ねんまえ</div><div class="c-en">X years ago</div></td>
+          </tr>
+          <tr>
+            <td>in X</td>
+            <td><div class="c-ja">X日後</div><div class="c-kana">X にちご</div><div class="c-en">in X days</div></td>
+            <td><div class="c-ja">X週間後</div><div class="c-kana">X しゅうかんご</div><div class="c-en">in X weeks</div></td>
+            <td><div class="c-ja">Xヶ月後</div><div class="c-kana">X かげつご</div><div class="c-en">in X months</div></td>
+            <td><div class="c-ja">X年後</div><div class="c-kana">X ねんご</div><div class="c-en">in X years</div></td>
+          </tr>
+          <tr>
+            <td>every ~</td>
+            <td><div class="c-ja">毎日</div><div class="c-kana">まいにち</div><div class="c-en">every day</div></td>
+            <td><div class="c-ja">毎週</div><div class="c-kana">まいしゅう</div><div class="c-en">every week</div></td>
+            <td><div class="c-ja">毎月</div><div class="c-kana">まいつき</div><div class="c-en">every month</div></td>
+            <td><div class="c-ja">毎年</div><div class="c-kana">まいとし</div><div class="c-en">every year</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Calendar ── -->
+  <div id="sub-calendar" class="sub-section">
+    <div class="cal-grid">
+
+      <!-- Days of week: Mon→Sun -->
+      <div class="cal-block">
+        <div class="cal-block-title bg-blue">📆 曜日（ようび）Days of the Week</div>
+        <div class="dow-grid">
+          <div class="dow-cell">
+            <div class="dow-ja"><ruby>月<rt>げつ</rt></ruby></div>
+            <div class="dow-kana">げつようび</div>
+            <div class="dow-en">Monday</div>
+          </div>
+          <div class="dow-cell">
+            <div class="dow-ja"><ruby>火<rt>か</rt></ruby></div>
+            <div class="dow-kana">かようび</div>
+            <div class="dow-en">Tuesday</div>
+          </div>
+          <div class="dow-cell">
+            <div class="dow-ja"><ruby>水<rt>すい</rt></ruby></div>
+            <div class="dow-kana">すいようび</div>
+            <div class="dow-en">Wednesday</div>
+          </div>
+          <div class="dow-cell">
+            <div class="dow-ja"><ruby>木<rt>もく</rt></ruby></div>
+            <div class="dow-kana">もくようび</div>
+            <div class="dow-en">Thursday</div>
+          </div>
+          <div class="dow-cell">
+            <div class="dow-ja"><ruby>金<rt>きん</rt></ruby></div>
+            <div class="dow-kana">きんようび</div>
+            <div class="dow-en">Friday</div>
+          </div>
+          <div class="dow-cell dow-sat">
+            <div class="dow-ja"><ruby>土<rt>ど</rt></ruby></div>
+            <div class="dow-kana">どようび</div>
+            <div class="dow-en">Saturday</div>
+          </div>
+          <div class="dow-cell dow-sun">
+            <div class="dow-ja"><ruby>日<rt>にち</rt></ruby></div>
+            <div class="dow-kana">にちようび</div>
+            <div class="dow-en">Sunday</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Months -->
+      <div class="cal-block">
+        <div class="cal-block-title bg-purple">🗓️ 〜月（〜がつ）Months</div>
+        <div class="months-grid">
+          <div class="month-cell"><div class="m-num">1月</div><div class="m-kana">いちがつ</div><div class="m-en">January</div></div>
+          <div class="month-cell"><div class="m-num">2月</div><div class="m-kana">にがつ</div><div class="m-en">February</div></div>
+          <div class="month-cell"><div class="m-num">3月</div><div class="m-kana">さんがつ</div><div class="m-en">March</div></div>
+          <div class="month-cell"><div class="m-num">4月</div><div class="m-kana">しがつ</div><div class="m-en">April</div></div>
+          <div class="month-cell"><div class="m-num">5月</div><div class="m-kana">ごがつ</div><div class="m-en">May</div></div>
+          <div class="month-cell"><div class="m-num">6月</div><div class="m-kana">ろくがつ</div><div class="m-en">June</div></div>
+          <div class="month-cell"><div class="m-num">7月</div><div class="m-kana">しちがつ</div><div class="m-en">July</div></div>
+          <div class="month-cell"><div class="m-num">8月</div><div class="m-kana">はちがつ</div><div class="m-en">August</div></div>
+          <div class="month-cell"><div class="m-num">9月</div><div class="m-kana">くがつ</div><div class="m-en">September</div></div>
+          <div class="month-cell"><div class="m-num">10月</div><div class="m-kana">じゅうがつ</div><div class="m-en">October</div></div>
+          <div class="month-cell"><div class="m-num">11月</div><div class="m-kana">じゅういちがつ</div><div class="m-en">November</div></div>
+          <div class="month-cell"><div class="m-num">12月</div><div class="m-kana">じゅうにがつ</div><div class="m-en">December</div></div>
+        </div>
+      </div>
+
+      <!-- Dates 1-31 — 1〜10 and 14, 20, 24 highlighted -->
+      <div class="cal-block">
+        <div class="cal-block-title bg-orange">📅 〜日（〜にち）Dates</div>
+        <div class="date-grid">
+          <div class="date-cell special"><div class="d-num">1日</div><div class="d-kana">ついたち</div></div>
+          <div class="date-cell special"><div class="d-num">2日</div><div class="d-kana">ふつか</div></div>
+          <div class="date-cell special"><div class="d-num">3日</div><div class="d-kana">みっか</div></div>
+          <div class="date-cell special"><div class="d-num">4日</div><div class="d-kana">よっか</div></div>
+          <div class="date-cell special"><div class="d-num">5日</div><div class="d-kana">いつか</div></div>
+          <div class="date-cell special"><div class="d-num">6日</div><div class="d-kana">むいか</div></div>
+          <div class="date-cell special"><div class="d-num">7日</div><div class="d-kana">なのか</div></div>
+          <div class="date-cell special"><div class="d-num">8日</div><div class="d-kana">ようか</div></div>
+          <div class="date-cell special"><div class="d-num">9日</div><div class="d-kana">ここのか</div></div>
+          <div class="date-cell special"><div class="d-num">10日</div><div class="d-kana">とおか</div></div>
+          <div class="date-cell"><div class="d-num">11日</div><div class="d-kana">じゅういちにち</div></div>
+          <div class="date-cell"><div class="d-num">12日</div><div class="d-kana">じゅうににち</div></div>
+          <div class="date-cell"><div class="d-num">13日</div><div class="d-kana">じゅうさんにち</div></div>
+          <div class="date-cell special"><div class="d-num">14日</div><div class="d-kana">じゅうよっか</div></div>
+          <div class="date-cell"><div class="d-num">15日</div><div class="d-kana">じゅうごにち</div></div>
+          <div class="date-cell"><div class="d-num">16日</div><div class="d-kana">じゅうろくにち</div></div>
+          <div class="date-cell"><div class="d-num">17日</div><div class="d-kana">じゅうしちにち</div></div>
+          <div class="date-cell"><div class="d-num">18日</div><div class="d-kana">じゅうはちにち</div></div>
+          <div class="date-cell"><div class="d-num">19日</div><div class="d-kana">じゅうくにち</div></div>
+          <div class="date-cell special"><div class="d-num">20日</div><div class="d-kana">はつか</div></div>
+          <div class="date-cell"><div class="d-num">21日</div><div class="d-kana">にじゅういちにち</div></div>
+          <div class="date-cell"><div class="d-num">22日</div><div class="d-kana">にじゅうににち</div></div>
+          <div class="date-cell"><div class="d-num">23日</div><div class="d-kana">にじゅうさんにち</div></div>
+          <div class="date-cell special"><div class="d-num">24日</div><div class="d-kana">にじゅうよっか</div></div>
+          <div class="date-cell"><div class="d-num">25日</div><div class="d-kana">にじゅうごにち</div></div>
+          <div class="date-cell"><div class="d-num">26日</div><div class="d-kana">にじゅうろくにち</div></div>
+          <div class="date-cell"><div class="d-num">27日</div><div class="d-kana">にじゅうしちにち</div></div>
+          <div class="date-cell"><div class="d-num">28日</div><div class="d-kana">にじゅうはちにち</div></div>
+          <div class="date-cell"><div class="d-num">29日</div><div class="d-kana">にじゅうくにち</div></div>
+          <div class="date-cell"><div class="d-num">30日</div><div class="d-kana">さんじゅうにち</div></div>
+          <div class="date-cell"><div class="d-num">31日</div><div class="d-kana">さんじゅういちにち</div></div>
+          <div class="date-cell date-spacer"></div>
+          <div class="date-cell date-spacer"></div>
+          <div class="date-cell date-spacer"></div>
+          <div class="date-cell date-spacer"></div>
+          <div class="date-cell date-spacer"></div>
+          <div class="date-cell date-spacer"></div>
+        </div>
+        <div class="cal-note">⚠️ オレンジ色は特別な読み方（1〜10日・14日・20日・24日）</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Clock ── -->
+  <div id="sub-clock" class="sub-section">
+    <div class="time-grid">
+      <div class="cal-block">
+        <div class="cal-block-title bg-blue">🕐 〜時（〜じ）Hours</div>
+        <div class="hours-grid">
+          <div class="hour-cell"><div class="h-num">0時</div><div class="h-kana">れいじ</div></div>
+          <div class="hour-cell"><div class="h-num">1時</div><div class="h-kana">いちじ</div></div>
+          <div class="hour-cell"><div class="h-num">2時</div><div class="h-kana">にじ</div></div>
+          <div class="hour-cell"><div class="h-num">3時</div><div class="h-kana">さんじ</div></div>
+          <div class="hour-cell special"><div class="h-num">4時</div><div class="h-kana">よじ ⚠️</div></div>
+          <div class="hour-cell"><div class="h-num">5時</div><div class="h-kana">ごじ</div></div>
+          <div class="hour-cell"><div class="h-num">6時</div><div class="h-kana">ろくじ</div></div>
+          <div class="hour-cell"><div class="h-num">7時</div><div class="h-kana">しちじ</div></div>
+          <div class="hour-cell"><div class="h-num">8時</div><div class="h-kana">はちじ</div></div>
+          <div class="hour-cell special"><div class="h-num">9時</div><div class="h-kana">くじ ⚠️</div></div>
+          <div class="hour-cell"><div class="h-num">10時</div><div class="h-kana">じゅうじ</div></div>
+          <div class="hour-cell"><div class="h-num">11時</div><div class="h-kana">じゅういちじ</div></div>
+          <div class="hour-cell"><div class="h-num">12時</div><div class="h-kana">じゅうにじ</div></div>
+        </div>
+        <div class="cal-note">⚠️ 4時は「よじ」、9時は「くじ」（「よんじ」「きゅうじ」ではない）</div>
+      </div>
+
+      <div class="cal-block">
+        <div class="cal-block-title bg-green">🕐 〜分（〜ふん／〜ぷん）Minutes</div>
+        <div class="min-grid">
+          <div class="min-cell special"><div class="mn-num">1分</div><div class="mn-kana">いっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">2分</div><div class="mn-kana">にふん</div></div>
+          <div class="min-cell special"><div class="mn-num">3分</div><div class="mn-kana">さんぷん</div></div>
+          <div class="min-cell special"><div class="mn-num">4分</div><div class="mn-kana">よんぷん</div></div>
+          <div class="min-cell"><div class="mn-num">5分</div><div class="mn-kana">ごふん</div></div>
+          <div class="min-cell special"><div class="mn-num">6分</div><div class="mn-kana">ろっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">7分</div><div class="mn-kana">ななふん</div></div>
+          <div class="min-cell special"><div class="mn-num">8分</div><div class="mn-kana">はっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">9分</div><div class="mn-kana">きゅうふん</div></div>
+          <div class="min-cell special"><div class="mn-num">10分</div><div class="mn-kana">じゅっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">15分</div><div class="mn-kana">じゅうごふん</div></div>
+          <div class="min-cell special"><div class="mn-num">20分</div><div class="mn-kana">にじゅっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">25分</div><div class="mn-kana">にじゅうごふん</div></div>
+          <div class="min-cell special"><div class="mn-num">30分</div><div class="mn-kana">さんじゅっぷん／はん</div></div>
+          <div class="min-cell"><div class="mn-num">35分</div><div class="mn-kana">さんじゅうごふん</div></div>
+          <div class="min-cell special"><div class="mn-num">40分</div><div class="mn-kana">よんじゅっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">45分</div><div class="mn-kana">よんじゅうごふん</div></div>
+          <div class="min-cell special"><div class="mn-num">50分</div><div class="mn-kana">ごじゅっぷん</div></div>
+          <div class="min-cell"><div class="mn-num">55分</div><div class="mn-kana">ごじゅうごふん</div></div>
+          <div class="min-cell"><div class="mn-num">0分</div><div class="mn-kana">れいふん／ちょうど</div></div>
+          <div class="min-cell" style="background:#f8f9ff"></div>
+          <div class="min-cell" style="background:#f8f9ff"></div>
+        </div>
+        <div class="cal-note">⚠️ オレンジ = 「ぷん」／白 = 「ふん」</div>
+      </div>
+
+      <div class="cal-block">
+        <div class="cal-block-title bg-purple">💬 例（れい）Example Times</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e8eaff;">
+          <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">9:00</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">くじ　ちょうど</div><div style="font-size:0.73rem;color:#667eea;">nine o'clock</div></div>
+          <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">9:15</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">くじ　じゅうごふん</div><div style="font-size:0.73rem;color:#667eea;">nine fifteen</div></div>
+          <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">9:30</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">くじ　はん</div><div style="font-size:0.73rem;color:#667eea;">half past nine</div></div>
+          <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">12:00</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">じゅうにじ　ちょうど</div><div style="font-size:0.73rem;color:#667eea;">noon / midnight</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME PAGE ===== -->
+<div id="page-game" class="page">
+  <div class="game-container">
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('jp2en', this)">
+        🇯🇵 → 🇬🇧<br><span style="font-size:0.75rem;font-weight:400">日本語 → 英語</span>
+      </button>
+      <button class="mode-tab" onclick="setMode('en2jp', this)">
+        🇬🇧 → 🇯🇵<br><span style="font-size:0.75rem;font-weight:400">英語 → 日本語</span>
+      </button>
+    </div>
+
+    <div class="category-filter">
+      <span class="filter-label">カテゴリ：</span>
+      <button class="filter-btn days on"     data-cat="days"     onclick="toggleFilter(this)">📅 Days</button>
+      <button class="filter-btn weeks on"    data-cat="weeks"    onclick="toggleFilter(this)">📆 Weeks</button>
+      <button class="filter-btn months on"   data-cat="months"   onclick="toggleFilter(this)">🗓️ Months</button>
+      <button class="filter-btn years on"    data-cat="years"    onclick="toggleFilter(this)">📅 Years</button>
+      <button class="filter-btn weekdays on" data-cat="weekdays" onclick="toggleFilter(this)">📆 曜日</button>
+      <button class="filter-btn calendar on" data-cat="calendar" onclick="toggleFilter(this)">🗓️ 月・日</button>
+      <button class="filter-btn clock on"    data-cat="clock"    onclick="toggleFilter(this)">🕐 時刻</button>
+    </div>
+
+    <div class="score-bar">
+      <div><div class="s-label">問題</div><div class="s-val" id="q-count">1 / 10</div></div>
+      <div><div class="s-label">スコア</div><div class="s-val" id="score-val">0</div></div>
+      <div><div class="s-label">🔥 ストリーク</div><div class="s-val" id="streak-val">0</div></div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+
+    <div id="question-card" class="question-card">
+      <div>
+        <span id="q-badge" class="q-badge">Days</span>
+        <span id="q-mode-badge" class="mode-badge">JP → EN</span>
+      </div>
+      <div id="q-text"></div>
+      <div id="q-hint" class="q-hint">ヒント：<span id="hint-text"></span></div>
+      <div id="answer-box" class="answer-box">
+        <div id="answer-main" class="answer-main"></div>
+        <div id="answer-note" class="answer-note"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-answer" id="btn-show" onclick="showAnswer()">答えを見る 👀</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">次の問題 →</button>
+    </div>
+
+    <div id="game-over" class="game-over">
+      <div style="font-size:2.5rem">🎉</div>
+      <h2>クリア！</h2>
+      <p>10問終了</p>
+      <div class="final-score" id="final-score">0</div>
+      <p style="color:#bbb;font-size:0.85rem;margin-top:4px">点</p>
+      <br>
+      <button class="btn btn-answer" style="max-width:200px;margin:0 auto;display:block" onclick="startGame()">もう一度！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BADGE = {
+  days:     { bg:"#f97316", label:"📅 Days" },
+  weeks:    { bg:"#22c55e", label:"📆 Weeks" },
+  months:   { bg:"#3b82f6", label:"🗓️ Months" },
+  years:    { bg:"#a855f7", label:"📅 Years" },
+  weekdays: { bg:"#06b6d4", label:"📆 曜日" },
+  calendar: { bg:"#ec4899", label:"🗓️ 月・日" },
+  clock:    { bg:"#64748b", label:"🕐 時刻" },
+};
+
+const QUESTIONS = [
+  // ── Days ──
+  { cat:"days", ja:"<ruby>昨日<rt>きのう</rt></ruby>、<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>りました。", en:"It rained yesterday.", hint:"yesterday", note:"yesterday = きのう" },
+  { cat:"days", ja:"<ruby>今日<rt>きょう</rt></ruby>は<ruby>暑<rt>あつ</rt></ruby>いですね。", en:"It's hot today, isn't it?", hint:"today", note:"today = きょう" },
+  { cat:"days", ja:"<ruby>明日<rt>あした</rt></ruby>、また<ruby>来<rt>き</rt></ruby>てください。", en:"Please come again tomorrow.", hint:"tomorrow", note:"tomorrow = あした" },
+  { cat:"days", ja:"<ruby>一昨日<rt>おととい</rt></ruby>、<ruby>友達<rt>ともだち</rt></ruby>に<ruby>会<rt>あ</rt></ruby>いました。", en:"I met my friend the day before yesterday.", hint:"the day before yesterday", note:"一昨日 = おととい = 2日前" },
+  { cat:"days", ja:"<ruby>明後日<rt>あさって</rt></ruby>、<ruby>試験<rt>しけん</rt></ruby>があります。", en:"I have a test the day after tomorrow.", hint:"the day after tomorrow", note:"明後日 = あさって = 2日後" },
+  { cat:"days", ja:"3<ruby>日前<rt>にちまえ</rt></ruby>に<ruby>財布<rt>さいふ</rt></ruby>をなくしました。", en:"I lost my wallet three days ago.", hint:"__ days ago", note:"ago = 〜前（過去）" },
+  { cat:"days", ja:"5<ruby>日後<rt>にちご</rt></ruby>に<ruby>引越<rt>ひっこ</rt></ruby>しします。", en:"I'm moving in five days.", hint:"in __ days", note:"in = 〜後（未来）" },
+  { cat:"days", ja:"<ruby>毎日<rt>まいにち</rt></ruby>30<ruby>分<rt>ぷん</rt></ruby>、<ruby>歩<rt>ある</rt></ruby>きます。", en:"I walk for 30 minutes every day.", hint:"every day", note:"every day = まいにち" },
+
+  // ── Weeks ──
+  { cat:"weeks", ja:"<ruby>先週<rt>せんしゅう</rt></ruby>は<ruby>とても忙<rt>いそが</rt></ruby>しかったです。", en:"Last week was very busy.", hint:"last week", note:"last week = せんしゅう" },
+  { cat:"weeks", ja:"<ruby>今週<rt>こんしゅう</rt></ruby>の<ruby>土曜日<rt>どようび</rt></ruby>に<ruby>遊<rt>あそ</rt></ruby>びましょう。", en:"Let's hang out this Saturday.", hint:"this week", note:"this week = こんしゅう" },
+  { cat:"weeks", ja:"<ruby>来週<rt>らいしゅう</rt></ruby>、<ruby>旅行<rt>りょこう</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。", en:"I'm going on a trip next week.", hint:"next week", note:"next week = らいしゅう" },
+  { cat:"weeks", ja:"2<ruby>週間前<rt>しゅうかんまえ</rt></ruby>に<ruby>新<rt>あたら</rt></ruby>しいスマホを<ruby>買<rt>か</rt></ruby>いました。", en:"I bought a new phone two weeks ago.", hint:"__ weeks ago", note:"weeks ago = しゅうかんまえ" },
+  { cat:"weeks", ja:"3<ruby>週間後<rt>しゅうかんご</rt></ruby>に<ruby>試験<rt>しけん</rt></ruby>があります。", en:"I have an exam in three weeks.", hint:"in __ weeks", note:"in = 〜後（未来）" },
+  { cat:"weeks", ja:"<ruby>毎週<rt>まいしゅう</rt></ruby><ruby>日曜日<rt>にちようび</rt></ruby>に<ruby>掃除<rt>そうじ</rt></ruby>をします。", en:"I clean the house every Sunday.", hint:"every week", note:"every week = まいしゅう" },
+
+  // ── Months ──
+  { cat:"months", ja:"<ruby>先月<rt>せんげつ</rt></ruby>、<ruby>新<rt>あたら</rt></ruby>しい<ruby>仕事<rt>しごと</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めました。", en:"I started a new job last month.", hint:"last month", note:"last month = せんげつ" },
+  { cat:"months", ja:"<ruby>今月<rt>こんげつ</rt></ruby>は<ruby>忙<rt>いそが</rt></ruby>しいです。", en:"I'm busy this month.", hint:"this month", note:"this month = こんげつ" },
+  { cat:"months", ja:"<ruby>来月<rt>らいげつ</rt></ruby>から<ruby>学校<rt>がっこう</rt></ruby>が<ruby>始<rt>はじ</rt></ruby>まります。", en:"School starts next month.", hint:"next month", note:"next month = らいげつ" },
+  { cat:"months", ja:"6ヶ<ruby>月前<rt>げつまえ</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>しました。", en:"I moved six months ago.", hint:"__ months ago", note:"months ago = ヶげつまえ" },
+  { cat:"months", ja:"2ヶ<ruby>月後<rt>げつご</rt></ruby>に<ruby>赤<rt>あか</rt></ruby>ちゃんが<ruby>生<rt>う</rt></ruby>まれます。", en:"The baby is due in two months.", hint:"in __ months", note:"in = 〜後（未来）" },
+  { cat:"months", ja:"<ruby>毎月<rt>まいつき</rt></ruby>、<ruby>本<rt>ほん</rt></ruby>を1<ruby>冊<rt>さつ</rt></ruby><ruby>読<rt>よ</rt></ruby>みます。", en:"I read one book every month.", hint:"every month", note:"every month = まいつき" },
+
+  // ── Years ──
+  { cat:"years", ja:"<ruby>去年<rt>きょねん</rt></ruby>、<ruby>大学<rt>だいがく</rt></ruby>を<ruby>卒業<rt>そつぎょう</rt></ruby>しました。", en:"I graduated from university last year.", hint:"last year", note:"last year = きょねん" },
+  { cat:"years", ja:"<ruby>今年<rt>ことし</rt></ruby>の<ruby>夏<rt>なつ</rt></ruby>は<ruby>暑<rt>あつ</rt></ruby>いです。", en:"This summer is hot.", hint:"this year", note:"this year = ことし" },
+  { cat:"years", ja:"<ruby>来年<rt>らいねん</rt></ruby>、<ruby>結婚<rt>けっこん</rt></ruby>する<ruby>予定<rt>よてい</rt></ruby>です。", en:"I'm planning to get married next year.", hint:"next year", note:"next year = らいねん" },
+  { cat:"years", ja:"10<ruby>年前<rt>ねんまえ</rt></ruby>に<ruby>日本<rt>にほん</rt></ruby>に<ruby>来<rt>き</rt></ruby>ました。", en:"I came to Japan ten years ago.", hint:"__ years ago", note:"years ago = ねんまえ" },
+  { cat:"years", ja:"5<ruby>年後<rt>ねんご</rt></ruby>に<ruby>自分<rt>じぶん</rt></ruby>の<ruby>店<rt>みせ</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>きたいです。", en:"I want to open my own shop in five years.", hint:"in __ years", note:"in = 〜後（未来）" },
+  { cat:"years", ja:"<ruby>毎年<rt>まいとし</rt></ruby>、<ruby>家族<rt>かぞく</rt></ruby>で<ruby>旅行<rt>りょこう</rt></ruby>します。", en:"I travel with my family every year.", hint:"every year", note:"every year = まいとし" },
+
+  // ── Weekdays ──
+  { cat:"weekdays", ja:"<ruby>月曜日<rt>げつようび</rt></ruby>に<ruby>会議<rt>かいぎ</rt></ruby>があります。", en:"I have a meeting on Monday.", hint:"Monday", note:"月 = Moon = Monday" },
+  { cat:"weekdays", ja:"<ruby>火曜日<rt>かようび</rt></ruby>は<ruby>図書館<rt>としょかん</rt></ruby>で<ruby>勉強<rt>べんきょう</rt></ruby>します。", en:"I study at the library on Tuesday.", hint:"Tuesday", note:"火 = Fire = Tuesday" },
+  { cat:"weekdays", ja:"<ruby>水曜日<rt>すいようび</rt></ruby>は<ruby>休<rt>やす</rt></ruby>みです。", en:"Wednesday is my day off.", hint:"Wednesday", note:"水 = Water = Wednesday" },
+  { cat:"weekdays", ja:"<ruby>木曜日<rt>もくようび</rt></ruby>に<ruby>友達<rt>ともだち</rt></ruby>と<ruby>食事<rt>しょくじ</rt></ruby>をします。", en:"I eat out with friends on Thursday.", hint:"Thursday", note:"木 = Wood = Thursday" },
+  { cat:"weekdays", ja:"<ruby>金曜日<rt>きんようび</rt></ruby>の<ruby>夜<rt>よる</rt></ruby>が<ruby>好<rt>す</rt></ruby>きです。", en:"I like Friday evenings.", hint:"Friday", note:"金 = Gold = Friday" },
+  { cat:"weekdays", ja:"<ruby>土曜日<rt>どようび</rt></ruby>に<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。", en:"I go shopping on Saturday.", hint:"Saturday", note:"土 = Earth = Saturday" },
+  { cat:"weekdays", ja:"<ruby>日曜日<rt>にちようび</rt></ruby>は<ruby>家<rt>いえ</rt></ruby>でゆっくりします。", en:"I relax at home on Sunday.", hint:"Sunday", note:"日 = Sun = Sunday" },
+  { cat:"weekdays", ja:"<ruby>毎週<rt>まいしゅう</rt></ruby><ruby>月曜日<rt>げつようび</rt></ruby>から<ruby>金曜日<rt>きんようび</rt></ruby>まで<ruby>働<rt>はたら</rt></ruby>きます。", en:"I work every Monday to Friday.", hint:"Monday to Friday", note:"月〜金 = weekdays" },
+
+  // ── Calendar (months & dates) ──
+  { cat:"calendar", ja:"<ruby>誕生日<rt>たんじょうび</rt></ruby>は4<ruby>月<rt>がつ</rt></ruby>3<ruby>日<rt>にち</rt></ruby>です。", en:"My birthday is April 3rd.", hint:"April 3rd", note:"4月 = しがつ、3日 = みっか" },
+  { cat:"calendar", ja:"<ruby>今日<rt>きょう</rt></ruby>は8<ruby>月<rt>がつ</rt></ruby>20<ruby>日<rt>にち</rt></ruby>です。", en:"Today is August 20th.", hint:"August 20th", note:"8月 = はちがつ、20日 = はつか" },
+  { cat:"calendar", ja:"<ruby>試験<rt>しけん</rt></ruby>は12<ruby>月<rt>がつ</rt></ruby>14<ruby>日<rt>にち</rt></ruby>です。", en:"The exam is on December 14th.", hint:"December 14th", note:"12月 = じゅうにがつ、14日 = じゅうよっか" },
+  { cat:"calendar", ja:"<ruby>春<rt>はる</rt></ruby>は3<ruby>月<rt>がつ</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>まります。", en:"Spring starts in March.", hint:"March", note:"3月 = さんがつ" },
+  { cat:"calendar", ja:"<ruby>夏休<rt>なつやす</rt></ruby>みは7<ruby>月<rt>がつ</rt></ruby>と8<ruby>月<rt>がつ</rt></ruby>です。", en:"Summer vacation is in July and August.", hint:"July / August", note:"7月 = しちがつ、8月 = はちがつ" },
+  { cat:"calendar", ja:"クリスマスは12<ruby>月<rt>がつ</rt></ruby>25<ruby>日<rt>にち</rt></ruby>です。", en:"Christmas is on December 25th.", hint:"December 25th", note:"12月 = じゅうにがつ、25日 = にじゅうごにち" },
+  { cat:"calendar", ja:"<ruby>新年<rt>しんねん</rt></ruby>は1<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>にち</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>まります。", en:"The new year starts on January 1st.", hint:"January 1st", note:"1月 = いちがつ、1日 = ついたち" },
+  { cat:"calendar", ja:"<ruby>花見<rt>はなみ</rt></ruby>は<ruby>毎年<rt>まいとし</rt></ruby>4<ruby>月<rt>がつ</rt></ruby>です。", en:"Cherry blossom viewing is every April.", hint:"April", note:"4月 = しがつ" },
+
+  // ── Clock ──
+  { cat:"clock", ja:"<ruby>毎朝<rt>まいあさ</rt></ruby>7<ruby>時<rt>じ</rt></ruby>に<ruby>起<rt>お</rt></ruby>きます。", en:"I wake up at 7 o'clock every morning.", hint:"at 7 o'clock", note:"7時 = しちじ" },
+  { cat:"clock", ja:"<ruby>授業<rt>じゅぎょう</rt></ruby>は9<ruby>時<rt>じ</rt></ruby>に<ruby>始<rt>はじ</rt></ruby>まります。", en:"Class starts at 9 o'clock.", hint:"at 9 o'clock", note:"9時 = くじ（「きゅうじ」ではない）" },
+  { cat:"clock", ja:"<ruby>昼<rt>ひる</rt></ruby>ごはんは12<ruby>時<rt>じ</rt></ruby>です。", en:"Lunch is at noon.", hint:"at noon / 12 o'clock", note:"12時 = じゅうにじ" },
+  { cat:"clock", ja:"<ruby>映画<rt>えいが</rt></ruby>は3<ruby>時<rt>じ</rt></ruby>30<ruby>分<rt>ぷん</rt></ruby>（はん）に<ruby>始<rt>はじ</rt></ruby>まります。", en:"The movie starts at 3:30.", hint:"at 3:30 / half past 3", note:"半（はん） = 30分" },
+  { cat:"clock", ja:"<ruby>仕事<rt>しごと</rt></ruby>は6<ruby>時<rt>じ</rt></ruby>に<ruby>終<rt>お</rt></ruby>わります。", en:"Work ends at 6 o'clock.", hint:"at 6 o'clock", note:"6時 = ろくじ" },
+  { cat:"clock", ja:"<ruby>待<rt>ま</rt></ruby>ち<ruby>合<rt>あ</rt></ruby>わせは2<ruby>時<rt>じ</rt></ruby>15<ruby>分<rt>ふん</rt></ruby>です。", en:"The meeting point is at 2:15.", hint:"at 2:15", note:"2時 = にじ、15分 = じゅうごふん" },
+  { cat:"clock", ja:"<ruby>電車<rt>でんしゃ</rt></ruby>は8<ruby>時<rt>じ</rt></ruby>10<ruby>分<rt>ぷん</rt></ruby>に<ruby>来<rt>き</rt></ruby>ます。", en:"The train comes at 8:10.", hint:"at 8:10", note:"8時 = はちじ、10分 = じゅっぷん" },
+  { cat:"clock", ja:"<ruby>店<rt>みせ</rt></ruby>は10<ruby>時<rt>じ</rt></ruby>に<ruby>開<rt>あ</rt></ruby>きます。", en:"The shop opens at 10 o'clock.", hint:"at 10 o'clock", note:"10時 = じゅうじ" },
+];
+
+let activeFilters = new Set(["days","weeks","months","years","weekdays","calendar","clock"]);
+let gameMode = "jp2en";
+let queue = [], current = 0, score = 0, streak = 0, answered = false;
+
+function showSub(name, btn) {
+  document.querySelectorAll(".sub-section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("sub-" + name).classList.add("active");
+  btn.classList.add("active");
+}
+
+function setMode(mode, btn) {
+  gameMode = mode;
+  document.querySelectorAll(".mode-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  startGame();
+}
+
+function toggleFilter(btn) {
+  const cat = btn.dataset.cat;
+  if (activeFilters.has(cat)) {
+    if (activeFilters.size === 1) return;
+    activeFilters.delete(cat);
+    btn.classList.remove("on");
+  } else {
+    activeFilters.add(cat);
+    btn.classList.add("on");
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame() {
+  const filtered = QUESTIONS.filter(q => activeFilters.has(q.cat));
+  queue = shuffle([...filtered]).slice(0, 10);
+  current = 0; score = 0; streak = 0;
+  document.getElementById("game-over").classList.remove("show");
+  document.getElementById("question-card").style.display = "block";
+  document.querySelector(".score-bar").style.display = "flex";
+  document.querySelector(".progress-bar").style.display = "block";
+  document.querySelector(".btn-row").style.display = "flex";
+  updateScoreUI();
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = queue[current];
+  const badge = BADGE[q.cat];
+  document.getElementById("q-badge").textContent = badge.label;
+  document.getElementById("q-badge").style.background = badge.bg;
+
+  const textEl = document.getElementById("q-text");
+  if (gameMode === "jp2en") {
+    textEl.className = "q-text-jp";
+    textEl.innerHTML = q.ja;
+    document.getElementById("q-mode-badge").textContent = "JP → EN";
+    document.getElementById("hint-text").textContent = q.hint;
+    document.getElementById("q-hint").style.display = "block";
+    document.getElementById("answer-main").innerHTML = q.en;
+  } else {
+    textEl.className = "q-text-en";
+    textEl.innerHTML = '"' + q.en + '"';
+    document.getElementById("q-mode-badge").textContent = "EN → JP";
+    document.getElementById("q-hint").style.display = "none";
+    document.getElementById("answer-main").innerHTML = q.ja;
+  }
+  document.getElementById("answer-note").textContent = q.note;
+  document.getElementById("answer-box").classList.remove("show");
+  document.getElementById("btn-show").style.display = "block";
+  document.getElementById("btn-next").style.display = "none";
+  document.getElementById("q-count").textContent = `${current + 1} / ${queue.length}`;
+  document.getElementById("progress-fill").style.width = `${((current + 1) / queue.length) * 100}%`;
+}
+
+function showAnswer() {
+  if (answered) return;
+  answered = true;
+  document.getElementById("answer-box").classList.add("show");
+  document.getElementById("btn-show").style.display = "none";
+  document.getElementById("btn-next").style.display = "block";
+  score += 10 + streak * 2;
+  streak++;
+  updateScoreUI();
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= queue.length) {
+    document.getElementById("question-card").style.display = "none";
+    document.querySelector(".btn-row").style.display = "none";
+    document.getElementById("final-score").textContent = score;
+    document.getElementById("game-over").classList.add("show");
+  } else {
+    showQuestion();
+  }
+}
+
+function updateScoreUI() {
+  document.getElementById("score-val").textContent = score;
+  document.getElementById("streak-val").textContent = streak;
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".main-nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "game") startGame();
+}
+
+startGame();
+</script>
+</body>
+</html>
