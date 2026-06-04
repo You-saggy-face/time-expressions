@@ -148,20 +148,20 @@
 
 <header>
   <h1>⏰ Time Expressions</h1>
-  <p><ruby>時間<rt>じかん</rt></ruby>の<ruby>表現<rt>ひょうげん</rt></ruby>を<ruby>練習<rt>れんしゅう</rt></ruby>しよう！</p>
+  <p>Learn how to express time in Japanese!</p>
 </header>
 
 <nav class="main-nav">
-  <button class="active" onclick="showPage('reference', this)">📖 一覧</button>
-  <button onclick="showPage('game', this)">🎮 ゲーム</button>
+  <button class="active" onclick="showPage('reference', this)">📖 Reference</button>
+  <button onclick="showPage('game', this)">🎮 Game</button>
 </nav>
 
 <!-- ===== REFERENCE PAGE ===== -->
 <div id="page-reference" class="page active">
   <div class="sub-tabs">
-    <button class="sub-tab active" onclick="showSub('time', this)">⏰ 時間表現</button>
-    <button class="sub-tab" onclick="showSub('calendar', this)">📅 カレンダー・月</button>
-    <button class="sub-tab" onclick="showSub('clock', this)">🕐 時刻（〜時〜分）</button>
+    <button class="sub-tab active" onclick="showSub('time', this)">⏰ Time Expressions</button>
+    <button class="sub-tab" onclick="showSub('calendar', this)">📅 Calendar & Months</button>
+    <button class="sub-tab" onclick="showSub('clock', this)">🕐 Clock (Hours & Minutes)</button>
   </div>
 
   <!-- ── Time Expressions ── -->
@@ -245,7 +245,7 @@
 
       <!-- Days of week: Mon→Sun -->
       <div class="cal-block">
-        <div class="cal-block-title bg-blue">📆 曜日（ようび）Days of the Week</div>
+        <div class="cal-block-title bg-blue">📆 Days of the Week — 曜日 (ようび)</div>
         <div class="dow-grid">
           <div class="dow-cell">
             <div class="dow-ja"><ruby>月<rt>げつ</rt></ruby></div>
@@ -287,7 +287,7 @@
 
       <!-- Months -->
       <div class="cal-block">
-        <div class="cal-block-title bg-purple">🗓️ 〜月（〜がつ）Months</div>
+        <div class="cal-block-title bg-purple">🗓️ Months — 〜月 (〜がつ)</div>
         <div class="months-grid">
           <div class="month-cell"><div class="m-num">1月</div><div class="m-kana">いちがつ</div><div class="m-en">January</div></div>
           <div class="month-cell"><div class="m-num">2月</div><div class="m-kana">にがつ</div><div class="m-en">February</div></div>
@@ -306,7 +306,7 @@
 
       <!-- Dates 1-31 — 1〜10 and 14, 20, 24 highlighted -->
       <div class="cal-block">
-        <div class="cal-block-title bg-orange">📅 〜日（〜にち）Dates</div>
+        <div class="cal-block-title bg-orange">📅 Dates — 〜日 (〜にち)</div>
         <div class="date-grid">
           <div class="date-cell special"><div class="d-num">1日</div><div class="d-kana">ついたち</div></div>
           <div class="date-cell special"><div class="d-num">2日</div><div class="d-kana">ふつか</div></div>
@@ -346,7 +346,7 @@
           <div class="date-cell date-spacer"></div>
           <div class="date-cell date-spacer"></div>
         </div>
-        <div class="cal-note">⚠️ オレンジ色は特別な読み方（1〜10日・14日・20日・24日）</div>
+        <div class="cal-note">⚠️ Orange = special readings (1st–10th, 14th, 20th, 24th)</div>
       </div>
 
     </div>
@@ -356,7 +356,7 @@
   <div id="sub-clock" class="sub-section">
     <div class="time-grid">
       <div class="cal-block">
-        <div class="cal-block-title bg-blue">🕐 〜時（〜じ）Hours</div>
+        <div class="cal-block-title bg-blue">🕐 Hours — 〜時 (〜じ)</div>
         <div class="hours-grid">
           <div class="hour-cell"><div class="h-num">0時</div><div class="h-kana">れいじ</div></div>
           <div class="hour-cell"><div class="h-num">1時</div><div class="h-kana">いちじ</div></div>
@@ -372,11 +372,11 @@
           <div class="hour-cell"><div class="h-num">11時</div><div class="h-kana">じゅういちじ</div></div>
           <div class="hour-cell"><div class="h-num">12時</div><div class="h-kana">じゅうにじ</div></div>
         </div>
-        <div class="cal-note">⚠️ 4時は「よじ」、9時は「くじ」（「よんじ」「きゅうじ」ではない）</div>
+        <div class="cal-note">⚠️ 4時 = よじ (NOT よんじ) &nbsp;|&nbsp; 9時 = くじ (NOT きゅうじ)</div>
       </div>
 
       <div class="cal-block">
-        <div class="cal-block-title bg-green">🕐 〜分（〜ふん／〜ぷん）Minutes</div>
+        <div class="cal-block-title bg-green">🕐 Minutes — 〜分 (〜ふん / 〜ぷん)</div>
         <div class="min-grid">
           <div class="min-cell special"><div class="mn-num">1分</div><div class="mn-kana">いっぷん</div></div>
           <div class="min-cell"><div class="mn-num">2分</div><div class="mn-kana">にふん</div></div>
@@ -401,11 +401,11 @@
           <div class="min-cell" style="background:#f8f9ff"></div>
           <div class="min-cell" style="background:#f8f9ff"></div>
         </div>
-        <div class="cal-note">⚠️ オレンジ = 「ぷん」／白 = 「ふん」</div>
+        <div class="cal-note">⚠️ Orange = pronounced "pun" (ぷん) &nbsp;|&nbsp; White = pronounced "fun" (ふん)</div>
       </div>
 
       <div class="cal-block">
-        <div class="cal-block-title bg-purple">💬 例（れい）Example Times</div>
+        <div class="cal-block-title bg-purple">💬 Example Times</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e8eaff;">
           <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">9:00</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">くじ　ちょうど</div><div style="font-size:0.73rem;color:#667eea;">nine o'clock</div></div>
           <div style="background:white;padding:14px 16px;text-align:center;"><div style="font-size:1.15rem;font-weight:700;color:#444;">9:15</div><div style="font-size:0.95rem;font-weight:500;color:#555;line-height:2;margin-top:4px;">くじ　じゅうごふん</div><div style="font-size:0.73rem;color:#667eea;">nine fifteen</div></div>
@@ -423,28 +423,28 @@
 
     <div class="mode-tabs">
       <button class="mode-tab active" onclick="setMode('jp2en', this)">
-        🇯🇵 → 🇬🇧<br><span style="font-size:0.75rem;font-weight:400">日本語 → 英語</span>
+        🇯🇵 → 🇬🇧<br><span style="font-size:0.75rem;font-weight:400">Japanese → English</span>
       </button>
       <button class="mode-tab" onclick="setMode('en2jp', this)">
-        🇬🇧 → 🇯🇵<br><span style="font-size:0.75rem;font-weight:400">英語 → 日本語</span>
+        🇬🇧 → 🇯🇵<br><span style="font-size:0.75rem;font-weight:400">English → Japanese</span>
       </button>
     </div>
 
     <div class="category-filter">
-      <span class="filter-label">カテゴリ：</span>
+      <span class="filter-label">Category:</span>
       <button class="filter-btn days on"     data-cat="days"     onclick="toggleFilter(this)">📅 Days</button>
       <button class="filter-btn weeks on"    data-cat="weeks"    onclick="toggleFilter(this)">📆 Weeks</button>
       <button class="filter-btn months on"   data-cat="months"   onclick="toggleFilter(this)">🗓️ Months</button>
       <button class="filter-btn years on"    data-cat="years"    onclick="toggleFilter(this)">📅 Years</button>
-      <button class="filter-btn weekdays on" data-cat="weekdays" onclick="toggleFilter(this)">📆 曜日</button>
-      <button class="filter-btn calendar on" data-cat="calendar" onclick="toggleFilter(this)">🗓️ 月・日</button>
-      <button class="filter-btn clock on"    data-cat="clock"    onclick="toggleFilter(this)">🕐 時刻</button>
+      <button class="filter-btn weekdays on" data-cat="weekdays" onclick="toggleFilter(this)">📆 Weekdays</button>
+      <button class="filter-btn calendar on" data-cat="calendar" onclick="toggleFilter(this)">🗓️ Dates</button>
+      <button class="filter-btn clock on"    data-cat="clock"    onclick="toggleFilter(this)">🕐 Clock</button>
     </div>
 
     <div class="score-bar">
-      <div><div class="s-label">問題</div><div class="s-val" id="q-count">1 / 10</div></div>
-      <div><div class="s-label">スコア</div><div class="s-val" id="score-val">0</div></div>
-      <div><div class="s-label">🔥 ストリーク</div><div class="s-val" id="streak-val">0</div></div>
+      <div><div class="s-label">Question</div><div class="s-val" id="q-count">1 / 10</div></div>
+      <div><div class="s-label">Score</div><div class="s-val" id="score-val">0</div></div>
+      <div><div class="s-label">🔥 Streak</div><div class="s-val" id="streak-val">0</div></div>
     </div>
 
     <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
@@ -455,7 +455,7 @@
         <span id="q-mode-badge" class="mode-badge">JP → EN</span>
       </div>
       <div id="q-text"></div>
-      <div id="q-hint" class="q-hint">ヒント：<span id="hint-text"></span></div>
+      <div id="q-hint" class="q-hint">Hint: <span id="hint-text"></span></div>
       <div id="answer-box" class="answer-box">
         <div id="answer-main" class="answer-main"></div>
         <div id="answer-note" class="answer-note"></div>
@@ -463,18 +463,18 @@
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-answer" id="btn-show" onclick="showAnswer()">答えを見る 👀</button>
-      <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">次の問題 →</button>
+      <button class="btn btn-answer" id="btn-show" onclick="showAnswer()">Show Answer 👀</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">Next →</button>
     </div>
 
     <div id="game-over" class="game-over">
       <div style="font-size:2.5rem">🎉</div>
-      <h2>クリア！</h2>
-      <p>10問終了</p>
+      <h2>Complete! 🎊</h2>
+      <p>10 questions done</p>
       <div class="final-score" id="final-score">0</div>
-      <p style="color:#bbb;font-size:0.85rem;margin-top:4px">点</p>
+      <p style="color:#bbb;font-size:0.85rem;margin-top:4px">points</p>
       <br>
-      <button class="btn btn-answer" style="max-width:200px;margin:0 auto;display:block" onclick="startGame()">もう一度！</button>
+      <button class="btn btn-answer" style="max-width:200px;margin:0 auto;display:block" onclick="startGame()">Play Again!</button>
     </div>
   </div>
 </div>
@@ -485,9 +485,9 @@ const BADGE = {
   weeks:    { bg:"#22c55e", label:"📆 Weeks" },
   months:   { bg:"#3b82f6", label:"🗓️ Months" },
   years:    { bg:"#a855f7", label:"📅 Years" },
-  weekdays: { bg:"#06b6d4", label:"📆 曜日" },
-  calendar: { bg:"#ec4899", label:"🗓️ 月・日" },
-  clock:    { bg:"#64748b", label:"🕐 時刻" },
+  weekdays: { bg:"#06b6d4", label:"📆 Weekdays" },
+  calendar: { bg:"#ec4899", label:"🗓️ Dates" },
+  clock:    { bg:"#64748b", label:"🕐 Clock" },
 };
 
 const QUESTIONS = [
